@@ -92,17 +92,17 @@ emotion-classification/
 | POST | `/auth/register` | — | `{username, password}` | `201 {id, username}` · `409` trùng |
 | POST | `/auth/login` | — | `{username, password}` | `200 {access_token, token_type:"bearer"}` · `401` |
 | GET | `/auth/me` | Bearer | — | `{id, username}` |
-| POST | `/detect/image` | Bearer | multipart `file` | `{faces:[{box,emotion,score}], width, height}` · `400` ảnh lỗi |
+| POST | `/detect/image` | Bearer | multipart `file` | `{faces:[{box,emotion,score,probs}], width, height}` · `400` ảnh lỗi |
 | POST | `/detect/video` | Bearer | multipart `file` (≤50MB, ≤60s) | `{frames_analyzed, duration_sec, timeline:[{t,emotion,score}], summary:{counts, dominant}}` · `400`/`413` |
 | GET | `/logs/stats` | Bearer | — | `{counts:{emotion:n}, total}` |
 | GET | `/logs/export.csv` | Bearer | — | `text/csv` cột `ts,emotion,confidence` |
 
-`box = [x1, y1, x2, y2]` theo pixel của ảnh gốc; `score` ∈ [0,1] là xác suất softmax của lớp thắng.
+`box = [x1, y1, x2, y2]` theo pixel của ảnh gốc; `score` ∈ [0,1] là xác suất softmax của lớp thắng; `probs` là xác suất của cả 7 lớp (tổng = 1).
 
 ### WebSocket `ws://localhost:8000/ws/emotion?token=<JWT>`
 
 - Client → Server: **binary**, mỗi message là 1 ảnh JPEG.
-- Server → Client: **text JSON** `{"faces":[{"box":[...],"emotion":"happy","score":0.93}],"ts":<ms>}`.
+- Server → Client: **text JSON** `{"faces":[{"box":[...],"emotion":"happy","score":0.93,"probs":{"angry":0.01,...}}],"ts":<ms>}`.
 - Token truyền qua query vì trình duyệt không đặt được header trên WebSocket. Sai/thiếu → `close(1008)`.
 
 ## 7. Cơ sở dữ liệu (SQLite)

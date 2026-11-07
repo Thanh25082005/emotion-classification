@@ -81,7 +81,8 @@ def test_websocket_emotion(client):
     assert "faces" in msg and "ts" in msg
     assert isinstance(msg["ts"], int)
     for f in msg["faces"]:
-        assert set(f) == {"box", "emotion", "score"}
+        assert set(f) == {"box", "emotion", "score", "probs"}
+        assert len(f["probs"]) == 7 and abs(sum(f["probs"].values()) - 1) < 0.01
         assert len(f["box"]) == 4 and all(isinstance(v, int) for v in f["box"])
         assert isinstance(f["emotion"], str)
 

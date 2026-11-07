@@ -97,7 +97,7 @@ Với mỗi ảnh đầu vào (`EmotionPipeline.predict`):
         └─► mỗi box: cắt ROI frame[y1:y2, x1:x2]
               └─► preprocess_face (260×260, chuẩn hoá)
                     └─► EfficientNet ONNX ──► 7 logits ──► softmax ──► argmax
-                          └─► {box, emotion, score}
+                          └─► {box, emotion, score, probs}
 ```
 
 Ba nguồn ảnh, ba chiến lược lấy mẫu:

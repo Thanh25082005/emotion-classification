@@ -78,7 +78,7 @@ Ngoài dữ liệu huấn luyện, hệ thống sinh ra dữ liệu mới để 
 
 | Dữ liệu | Nơi lưu | Dạng |
 |---|---|---|
-| Kết quả nhận diện mỗi frame | Không lưu (trả về client) | `{box, emotion, score}` |
+| Kết quả nhận diện mỗi frame | Không lưu (trả về client) | `{box, emotion, score, probs}` |
 | Log cảm xúc theo thời gian | SQLite `emotion_logs` | `(user_id, ts, emotion, confidence)` mỗi ≤ 2 giây |
 | Timeline video | Trả về client | `[{t, emotion, score}]`, 1 mẫu/giây |
 | Bản xuất | CSV | `ts, emotion, confidence` |

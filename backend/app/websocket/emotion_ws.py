@@ -64,6 +64,7 @@ def _build_payload(faces: list[dict]) -> dict:
                 "box": [int(v) for v in f["box"]],
                 "emotion": f["emotion"],
                 "score": round(float(f["score"]), 4),
+                "probs": {k: round(float(v), 4) for k, v in f["probs"].items()},
             }
             for f in faces
         ],

@@ -61,7 +61,7 @@ class EmotionPipeline:
         self.in_name = self.classifier.get_inputs()[0].name
 
     def predict(self, frame_bgr):
-        """Tra ve list dict {box, emotion, score} cho tung khuon mat trong frame."""
+        """Tra ve list dict {box, emotion, score, probs} cho tung khuon mat trong frame."""
         results = self.detector(frame_bgr, conf=self.conf, verbose=False)[0]
         out = []
         for box in results.boxes.xyxy.cpu().numpy().astype(int):
@@ -74,7 +74,8 @@ class EmotionPipeline:
             idx = int(np.argmax(probs))
             out.append({"box": (x1, y1, x2, y2),
                         "emotion": EMOTIONS[idx],
-                        "score": float(probs[idx])})
+                        "score": float(probs[idx]),
+                        "probs": {e: float(p) for e, p in zip(EMOTIONS, probs)}})
         return out
 
 
