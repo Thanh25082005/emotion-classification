@@ -131,7 +131,7 @@ function ImageAnalyzer() {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
       <Card className="p-2.5">
         <div className="relative overflow-hidden rounded-[14px] bg-surface-2">
           <img ref={imgRef} src={url} alt="Ảnh đã tải lên" className="block w-full" />
@@ -263,7 +263,7 @@ function VideoAnalyzer() {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card className="p-2.5">
           <div className="relative overflow-hidden rounded-[14px] bg-black">
             <video ref={videoRef} src={url} controls playsInline className="block max-h-[460px] w-full" />
@@ -317,7 +317,7 @@ function VideoAnalyzer() {
       </div>
 
       {result && (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <Card delay={0.05} className="p-5">
             <CardLabel right={<span className="text-xs text-slate-500">bấm vạch để tua video</span>}>
               Dòng thời gian · {withFace}/{result.frames_analyzed} giây có mặt

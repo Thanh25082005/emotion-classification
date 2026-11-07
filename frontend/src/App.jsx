@@ -17,7 +17,7 @@ export default function App() {
   // reducedMotion="user": ton trong cai dat giam chuyen dong cua he dieu hanh
   return (
     <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 260, damping: 30 }}>
-      <RouterProvider router={router} />
+      <RouterProvider router={router} future={{ v7_startTransition: true }} />
     </MotionConfig>
   )
 }

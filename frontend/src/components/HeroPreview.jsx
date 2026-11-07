@@ -27,7 +27,7 @@ export default function HeroPreview({ interval = 2400 }) {
     <div className="panel relative overflow-hidden rounded-[22px] p-3">
       <div className="grid gap-3 sm:grid-cols-[1.25fr_1fr]">
         {/* San khau gia lap */}
-        <div className="relative aspect-[4/3.4] overflow-hidden rounded-2xl bg-gradient-to-b from-surface-3 to-surface">
+        <div className="relative h-full min-h-[260px] overflow-hidden rounded-2xl bg-gradient-to-b from-surface-3 to-surface">
           <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:16px_16px]" />
           <motion.div className="absolute -bottom-16 left-1/2 h-48 w-48 -translate-x-1/2 rounded-full blur-3xl" animate={{ background: color, opacity: 0.35 }} transition={{ duration: 0.8 }} />
 
@@ -46,29 +46,32 @@ export default function HeroPreview({ interval = 2400 }) {
           </svg>
 
           {/* khung goc ngam quanh mat */}
-          <motion.div className="absolute left-[24%] top-[14%] h-[66%] w-[52%]" animate={{ scale: [1, 1.03, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}>
+          <motion.div className="absolute left-[25%] top-[12%] h-[62%] w-[50%]" animate={{ scale: [1, 1.03, 1] }} transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}>
             {['left-0 top-0 border-l-2 border-t-2 rounded-tl-lg', 'right-0 top-0 border-r-2 border-t-2 rounded-tr-lg',
               'left-0 bottom-0 border-l-2 border-b-2 rounded-bl-lg', 'right-0 bottom-0 border-r-2 border-b-2 rounded-br-lg'].map((c) => (
               <motion.span key={c} className={`absolute h-6 w-6 ${c}`} animate={{ borderColor: color }} style={{ filter: `drop-shadow(0 0 6px ${color})` }} />
             ))}
-            <AnimatePresence mode="popLayout">
-              <motion.span
-                key={s.emotion}
-                initial={{ opacity: 0, y: 6, scale: 0.9 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.9 }}
-                className="absolute -top-9 left-0 whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur"
-                style={{ boxShadow: `inset 0 0 0 1px ${color}88` }}
-              >
-                {emoEmoji(s.emotion)} {emoLabel(s.emotion)} {Math.round(s.probs[s.emotion] * 100)}%
-              </motion.span>
-            </AnimatePresence>
+            <div className="absolute inset-x-0 -bottom-9 flex justify-center">
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={s.emotion}
+                  initial={{ opacity: 0, y: 6, scale: 0.9 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -6, scale: 0.9 }}
+                  transition={{ duration: 0.2 }}
+                  className="whitespace-nowrap rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white backdrop-blur"
+                  style={{ boxShadow: `inset 0 0 0 1px ${color}88` }}
+                >
+                  {emoEmoji(s.emotion)} {emoLabel(s.emotion)} {Math.round(s.probs[s.emotion] * 100)}%
+                </motion.span>
+              </AnimatePresence>
+            </div>
           </motion.div>
 
           <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white ring-1 ring-white/10 backdrop-blur">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-red-500" /> LIVE
           </span>
-          <span className="absolute bottom-3 right-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] text-slate-300 ring-1 ring-white/10 backdrop-blur">
+          <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] text-slate-300 ring-1 ring-white/10 backdrop-blur">
             158 ms · 6.3 fps
           </span>
         </div>

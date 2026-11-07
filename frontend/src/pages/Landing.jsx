@@ -84,8 +84,8 @@ export default function Landing() {
             <span className="rounded-full bg-accent-500/20 px-2 py-0.5 font-semibold text-accent-300">Mới</span>
             YOLOv8n + EfficientNet-B2 · ONNX Runtime
           </motion.div>
-          <motion.h1 {...reveal(0.06)} className="mt-6 text-[40px] font-bold leading-[1.04] tracking-[-0.03em] text-white sm:text-6xl">
-            Hiểu cảm xúc<br />qua từng <span className="text-gradient">khung hình</span>
+          <motion.h1 {...reveal(0.06)} className="mt-6 text-[40px] font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-[52px] xl:text-[58px]">
+            Hiểu cảm xúc<br />qua từng <span className="text-gradient whitespace-nowrap">khung hình</span>
           </motion.h1>
           <motion.p {...reveal(0.12)} className="mt-6 max-w-lg text-lg leading-relaxed text-slate-400">
             Emora phát hiện khuôn mặt và phân loại 7 cảm xúc theo thời gian thực, ngay trên máy của bạn. Webcam, ảnh hay video, kèm thống kê và xuất dữ liệu.
