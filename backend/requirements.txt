@@ -11,7 +11,7 @@ uvicorn[standard]==0.40.0
 onnxruntime==1.23.2
 onnxscript==0.7.0
 ultralytics==8.4.64
-opencv-python==4.13.0.88
+opencv-python==4.13.0.92
 numpy==2.2.6
 
 # --- Cau hinh / validate ---

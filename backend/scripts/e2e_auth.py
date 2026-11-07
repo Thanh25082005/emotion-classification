@@ -3,7 +3,7 @@ Kiem tra Phase 4 (auth) end-to-end: register/login/me + WebSocket tu choi token 
 chap nhan token dung. Yeu cau backend dang chay o cong 8000.
 
 Cach dung:
-    python backend/test_auth.py
+    python backend/scripts/e2e_auth.py
 """
 import asyncio
 import json

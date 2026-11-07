@@ -53,7 +53,7 @@ class EmotionPipeline:
         print("ONNX Runtime providers:", providers)
 
         # YOLO: ultralytics lo phan tien xu ly + NMS giup minh
-        self.detector = YOLO(yolo_onnx)
+        self.detector = YOLO(yolo_onnx, task="detect")
         self.conf = conf
 
         # EfficientNet: chay truc tiep bang ONNX Runtime de kiem soat provider

@@ -3,7 +3,7 @@ Kiem tra Phase 5: dung realtime mot luc -> backend ghi log theo mau (<=1/2s)
 -> GET /api/logs/stats tra tong hop dung. Yeu cau backend dang chay o cong 8000.
 
 Cach dung:
-    python backend/test_logs.py
+    python backend/scripts/e2e_logs.py
 """
 import asyncio
 import json

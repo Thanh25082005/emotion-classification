@@ -24,33 +24,29 @@ Phát hiện khuôn mặt + phân loại cảm xúc theo thời gian thực từ
 ## 2. Cấu trúc thư mục
 
 ```
-CV_project/
-├── ai-service/
-│   ├── realtime_emotion.py        # class EmotionPipeline — lõi inference
-│   ├── export_to_onnx.py          # xuất .pt/.pth → .onnx (chạy 1 lần)
-│   ├── test_image.py              # kiểm tra predict() trên ảnh tĩnh
-│   ├── notebooks/
-│   │   ├── yolo-dectection.ipynb       # train YOLOv8n (WIDER FACE)
-│   │   └── efficientnet-b02.ipynb      # train EfficientNet-B2 (FER2013)
-│   └── models/
-│       ├── best.pt                     # YOLO weights gốc (PyTorch)
-│       ├── efficientnet_b2_fer2013.pth # EfficientNet weights gốc (PyTorch)
-│       ├── face_yolo.onnx              # YOLO đã export (dùng khi chạy)
-│       ├── emotion_effnet.onnx         # EfficientNet đã export (dùng khi chạy)
-│       ├── emotion_effnet.onnx.data    # external data đi kèm file trên
-│       └── _source/                    # tài liệu từ repo nguồn (không chạy)
+emotion-classification/
+├── ai-service/                     # Lõi AI, không phụ thuộc web
+│   ├── realtime_emotion.py         # class EmotionPipeline: detect → crop → classify
+│   ├── export_to_onnx.py           # xuất .pt/.pth → .onnx (chạy 1 lần)
+│   ├── test_image.py               # kiểm tra predict() trên ảnh tĩnh
+│   ├── notebooks/                  # train YOLOv8n (WIDER FACE) + EfficientNet-B2 (FER2013)
+│   └── models/                     # best.pt, efficientnet_b2_fer2013.pth, *.onnx (+ .onnx.data)
 ├── backend/
-│   ├── app/                       # FastAPI: api/, websocket/, services/, core/, db/, models/, schemas/
-│   ├── tests/test_basic.py
+│   ├── app/                        # FastAPI: api/, websocket/, services/, core/, db/, models/, schemas/
+│   ├── tests/test_basic.py         # pytest in-process
+│   ├── scripts/                    # e2e_auth.py, e2e_logs.py (cần server đang chạy)
 │   ├── requirements.txt
 │   └── .env.example
 ├── frontend/
-│   ├── src/                       # React: pages/, components/, services/, stores/, routes/
+│   ├── src/                        # React: pages/, components/, services/, stores/, routes/, lib/
 │   ├── package.json
 │   └── .env.example
+├── docs/                           # Spec + báo cáo khai thác dữ liệu ảnh (.md)
 ├── docker-compose.yml
 └── README.md
 ```
+
+📚 Tài liệu chi tiết: [`docs/`](docs/README.md) — đặc tả hệ thống, dữ liệu ảnh, quy trình & kỹ thuật khai thác, báo cáo thực nghiệm.
 
 ---
 
@@ -98,7 +94,7 @@ python ai-service/test_image.py anh.jpg    # ảnh của bạn
 ```bash
 cd backend
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
 cp .env.example .env       # đổi SECRET_KEY thành chuỗi ngẫu nhiên
 ```
 
@@ -184,9 +180,8 @@ docker compose up --build
 cd backend && python -m pytest -v
 
 # Script test thủ công (cần backend đang chạy ở cổng 8000)
-python backend/test_ws_client.py    # gửi 1 ảnh qua WS, kiểm tra JSON trả về
-python backend/test_auth.py         # register / login / me + WS 1008
-python backend/test_logs.py         # ghi log + /logs/stats
+python backend/scripts/e2e_auth.py  # register / login / me + WS (token đúng/sai 1008)
+python backend/scripts/e2e_logs.py  # ghi log + /logs/stats
 ```
 
 ---
