@@ -35,16 +35,27 @@ docker compose up --build
 
 | # | Bước | Kết quả mong đợi |
 |---|---|---|
-| 1 | Mở http://localhost:5173 | Trang giới thiệu |
-| 2 | `/login` → Đăng ký tài khoản → Đăng nhập | Vào được, navbar hiện username |
-| 3 | `/live` → bật camera, cho phép quyền webcam | Box + nhãn cảm xúc + % trên mặt, timeline phiên cập nhật |
-| 4 | `/analyze` → tab Ảnh → kéo thả ảnh có mặt người | Box + nhãn vẽ đè lên ảnh, danh sách từng mặt |
-| 5 | `/analyze` → tab Video → video ≤ 60 s | Timeline theo giây + cảm xúc nổi trội |
-| 6 | `/history` | Biểu đồ phân bố cảm xúc (sau khi đã dùng `/live` vài giây) |
-| 7 | `/history` → Xuất CSV | Tải `emotions.csv` |
-| 8 | Đăng xuất rồi vào `/live` | Bị chuyển về `/login` |
+| 1 | Mở http://localhost:5173 | Landing: hero có bản xem trước tự đổi biểu cảm, dải số liệu đếm chạy, pipeline 5 bước |
+| 2 | **Mở demo** → tab **Đăng ký** → nhập tên + mật khẩu | Tự đăng nhập, vào `/live`; sidebar hiện tên user, chấm xanh "Backend hoạt động" |
+| 3 | `/live` → cho phép webcam | Khung góc ngắm bám mặt mượt, nhãn + %, HUD hiện latency (ms) và fps; thẻ cảm xúc chủ đạo + vòng độ tin cậy; thanh xác suất 7 lớp chạy realtime; dải màu dòng thời gian |
+| 4 | Bấm **Phiên mới** | Đồng hồ, lượt đo, dải màu về 0 |
+| 5 | `/analyze` → **Ảnh** → kéo thả ảnh có người | Khung góc ngắm trên ảnh, mỗi khuôn mặt 1 thẻ (ảnh thu nhỏ + xác suất 7 lớp); rê chuột vào thẻ → làm nổi bật mặt đó |
+| 6 | `/analyze` → **Video** → video ≤ 60 s (H.264/MP4) | Xem lại video, dải màu theo giây (bấm vạch → tua tới giây đó), biểu đồ độ tin cậy, KPI, phân bố |
+| 7 | `/history` (sau khi dùng `/live` ≥ 10 giây) | 4 KPI, donut (rê chuột để xem từng cảm xúc), phân bố chi tiết |
+| 8 | `/history` → **Xuất CSV** | Tải `emotions.csv` |
+| 9 | Đăng xuất rồi vào `/live` | Bị chuyển về `/login` |
+| 10 | Thu nhỏ cửa sổ < 1024px | Sidebar thành thanh trên + tab bar dưới |
 
-Webcam chỉ hoạt động trên `localhost` hoặc HTTPS.
+Webcam chỉ hoạt động trên `localhost` hoặc HTTPS. Hệ điều hành bật "giảm chuyển động" thì hiệu ứng tự tắt.
+
+### Cấu trúc giao diện (frontend/src)
+
+| Thư mục | Nội dung |
+|---|---|
+| `components/ui/` | Khối dựng: `Button`, `Card`, `Segmented`, `AnimatedNumber`, `PageHeader`, `Logo` |
+| `components/` | `AppShell` (sidebar + tab bar), `WebcamView` (nội suy box 60 fps), `ProbBars`, `ConfidenceRing`, `EmotionRibbon`, `EmotionTimeline`, `UploadDropzone`, `HeroPreview` |
+| `lib/` | `emotions.js` (màu/nhãn 7 cảm xúc), `drawFace.js` (vẽ khung + nhãn lên canvas) |
+| `pages/` | `Landing`, `Login`, `Live`, `Analyze`, `History` |
 
 ## 4. Test tự động
 

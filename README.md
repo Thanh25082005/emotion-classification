@@ -125,7 +125,7 @@ cp .env.example .env       # chỉ cần nếu đổi địa chỉ backend
 npm run dev                # http://localhost:5173
 ```
 
-Mở `http://localhost:5173` → đăng ký → đăng nhập → vào `/live` → cấp quyền webcam → khuôn mặt được khoanh + nhãn cảm xúc realtime. Vào `/history` để xem biểu đồ thống kê.
+Mở `http://localhost:5173` → **Mở demo** → đăng ký → `/live` → cấp quyền webcam → khuôn mặt được khoanh + nhãn cảm xúc + xác suất 7 lớp realtime. `/analyze` phân tích ảnh/video, `/history` xem thống kê và xuất CSV. Kịch bản test UI đầy đủ: [docs/06](docs/06-huong-dan-chay-va-test.md).
 
 ---
 
