@@ -1,24 +1,31 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
-import { Download, BarChart3, Sparkles } from 'lucide-react'
+import { BarChart3, Database, Download, Layers, Radio, RefreshCw, Sparkles } from 'lucide-react'
 import { api } from '../services/api'
-import Card from '../components/ui/Card'
+import Card, { CardLabel } from '../components/ui/Card'
 import Button from '../components/ui/Button'
-import EmotionBars from '../components/EmotionBars'
-import { emoColor, emoEmoji, emoLabel } from '../lib/emotions'
+import PageHeader from '../components/ui/PageHeader'
+import AnimatedNumber from '../components/ui/AnimatedNumber'
+import ProbBars from '../components/ProbBars'
+import { EMOTIONS, emoColor, emoEmoji, emoLabel, emoVi } from '../lib/emotions'
 
 export default function History() {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [active, setActive] = useState(null) // lat cat dang re chuot tren donut
 
-  useEffect(() => {
+  function load() {
+    setLoading(true)
+    setError('')
     api
       .get('/logs/stats')
       .then((res) => setStats(res.data))
       .catch((e) => setError(e?.response?.data?.detail || 'Không tải được thống kê'))
       .finally(() => setLoading(false))
-  }, [])
+  }
+  useEffect(load, [])
 
   async function downloadCSV() {
     try {
@@ -36,92 +43,125 @@ export default function History() {
     }
   }
 
-  const data = stats
-    ? Object.entries(stats.counts).map(([emotion, count]) => ({ name: emotion, value: count }))
-    : []
+  const counts = stats?.counts || {}
+  const total = stats?.total || 0
+  const data = EMOTIONS.filter((e) => counts[e]).map((e) => ({ name: e, value: counts[e] }))
   const dominant = data.length ? data.reduce((a, b) => (b.value > a.value ? b : a)).name : null
+  const focus = active ?? dominant
+  const positive = total ? (((counts.happy || 0) + (counts.surprise || 0)) / total) * 100 : 0
 
   return (
     <>
-      <div className="rise mb-6 flex items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Thống kê cảm xúc</h1>
-          <p className="mt-1 text-sm text-slate-400">Tổng hợp lịch sử cảm xúc đã ghi của bạn.</p>
-        </div>
-        <Button variant="secondary" onClick={downloadCSV} disabled={!stats || stats.total === 0}>
-          <Download className="h-4 w-4" /> Tải CSV
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="Dữ liệu · Lịch sử"
+        title="Thống kê cảm xúc"
+        description="Tổng hợp từ các phiên trực tiếp: hệ thống ghi tối đa 1 bản ghi mỗi 2 giây (cảm xúc xuất hiện nhiều nhất trong khoảng đó)."
+        actions={
+          <>
+            <Button variant="ghost" onClick={load} aria-label="Tải lại"><RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /></Button>
+            <Button variant="secondary" onClick={downloadCSV} disabled={!total}>
+              <Download className="h-4 w-4" /> Xuất CSV
+            </Button>
+          </>
+        }
+      />
 
-      {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400 ring-1 ring-red-500/20">{error}</p>}
+      {error && <p className="mb-5 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-300 ring-1 ring-red-500/20">{error}</p>}
 
-      {/* Skeleton khi tai */}
-      {loading && (
-        <div className="grid gap-6 md:grid-cols-3">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="glass rounded-card h-28 animate-pulse" />
-          ))}
+      {loading && !stats && (
+        <div className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-28 rounded-card" />)}
+          </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            {[0, 1].map((i) => <div key={i} className="skeleton h-80 rounded-card" />)}
+          </div>
         </div>
       )}
 
-      {/* Empty state */}
-      {!loading && stats && stats.total === 0 && (
-        <Card className="rise grid place-items-center p-12 text-center">
-          <BarChart3 className="h-10 w-10 text-slate-600" />
-          <p className="mt-3 font-medium text-slate-300">Chưa có dữ liệu</p>
-          <p className="mt-1 text-sm text-slate-500">Hãy dùng trang Trực tiếp một lúc rồi quay lại đây.</p>
+      {stats && total === 0 && (
+        <Card className="grid place-items-center px-6 py-16 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white/[0.04] ring-1 ring-white/[0.08]">
+            <BarChart3 className="h-6 w-6 text-slate-500" />
+          </span>
+          <p className="mt-4 text-lg font-semibold text-white">Chưa có dữ liệu</p>
+          <p className="mt-1 max-w-sm text-sm text-slate-400">Bật trang Trực tiếp vài chục giây để hệ thống ghi nhận cảm xúc, rồi quay lại đây.</p>
+          <Button as={Link} to="/live" className="mt-6"><Radio className="h-4 w-4" /> Mở trang Trực tiếp</Button>
         </Card>
       )}
 
-      {/* Dashboard */}
-      {!loading && stats && stats.total > 0 && (
-        <div className="space-y-6">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Card className="rise p-5">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Tổng số lần đo</span>
-              <div className="mt-2 text-4xl font-extrabold text-white tabular-nums">{stats.total}</div>
-            </Card>
-            <Card className="rise p-5" style={{ animationDelay: '0.05s' }}>
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Cảm xúc nổi bật</span>
-              <div className="mt-2 flex items-center gap-2 text-3xl font-extrabold" style={{ color: emoColor(dominant) }}>
-                <span>{emoEmoji(dominant)}</span> {emoLabel(dominant)}
-              </div>
-            </Card>
-            <Card className="rise p-5 sm:col-span-2 lg:col-span-1" style={{ animationDelay: '0.1s' }}>
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Số loại cảm xúc</span>
-              <div className="mt-2 flex items-center gap-2 text-4xl font-extrabold text-white tabular-nums">
-                <Sparkles className="h-7 w-7 text-brand-400" /> {data.length}
-              </div>
-            </Card>
+      {stats && total > 0 && (
+        <div className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <Kpi icon={Database} label="Tổng bản ghi" value={<AnimatedNumber value={total} />} sub={`≈ ${Math.round((total * 2) / 60)} phút ghi nhận`} />
+            <Kpi
+              icon={Sparkles}
+              label="Cảm xúc nổi bật"
+              value={<span style={{ color: emoColor(dominant) }}>{emoEmoji(dominant)} {emoLabel(dominant)}</span>}
+              sub={`${Math.round((counts[dominant] / total) * 100)}% số bản ghi`}
+              delay={0.05}
+            />
+            <Kpi icon={Layers} label="Số loại cảm xúc" value={<><AnimatedNumber value={data.length} /><span className="text-slate-500">/7</span></>} sub="đã xuất hiện" delay={0.1} />
+            <Kpi icon={BarChart3} label="Tích cực" value={<AnimatedNumber value={positive} suffix="%" />} sub="happy + surprise" delay={0.15} />
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Card className="rise p-5">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Tỉ lệ cảm xúc</span>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie data={data} dataKey="value" nameKey="name" innerRadius={70} outerRadius={120} paddingAngle={2} stroke="none">
-                    {data.map((d) => (
-                      <Cell key={d.name} fill={emoColor(d.name)} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{ background: '#12121b', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#e2e8f0' }}
-                    formatter={(v, n) => [`${v} lần`, emoLabel(n)]}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Card delay={0.1} className="p-5">
+              <CardLabel>Tỉ lệ cảm xúc</CardLabel>
+              <div className="relative">
+                <ResponsiveContainer width="100%" height={300}>
+                  <PieChart>
+                    <Pie
+                      data={data}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={82}
+                      outerRadius={118}
+                      paddingAngle={3}
+                      cornerRadius={6}
+                      stroke="none"
+                      animationDuration={900}
+                      onMouseEnter={(_, i) => setActive(data[i].name)}
+                      onMouseLeave={() => setActive(null)}
+                    >
+                      {data.map((d) => (
+                        <Cell key={d.name} fill={emoColor(d.name)} opacity={focus && focus !== d.name ? 0.35 : 1} style={{ transition: 'opacity .2s', outline: 'none' }} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{ background: '#11141c', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 12, color: '#e5e7ef', fontSize: 12 }}
+                      formatter={(v, n) => [`${v} lần`, emoLabel(n)]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                {/* nhan o giua donut */}
+                <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
+                  <div>
+                    <div className="text-3xl">{emoEmoji(focus)}</div>
+                    <div className="mt-1 text-lg font-bold text-white">{Math.round(((counts[focus] || 0) / total) * 100)}%</div>
+                    <div className="text-xs text-slate-400">{emoVi(focus)}</div>
+                  </div>
+                </div>
+              </div>
             </Card>
 
-            <Card className="rise p-5">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">Phân bố chi tiết</span>
-              <div className="mt-4">
-                <EmotionBars counts={stats.counts} />
-              </div>
+            <Card delay={0.15} className="p-5">
+              <CardLabel>Phân bố chi tiết</CardLabel>
+              <div className="mt-5"><ProbBars values={counts} sort /></div>
             </Card>
           </div>
         </div>
       )}
     </>
+  )
+}
+
+function Kpi({ icon: Icon, label, value, sub, delay = 0 }) {
+  return (
+    <Card delay={delay} className="p-5">
+      <CardLabel icon={Icon}>{label}</CardLabel>
+      <div className="mt-3 text-[28px] font-bold leading-none tracking-tight text-white">{value}</div>
+      {sub && <div className="mt-2 text-xs text-slate-500">{sub}</div>}
+    </Card>
   )
 }
