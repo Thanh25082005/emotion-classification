@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Camera, CameraOff, Gauge, Loader2, Timer, Users, Wifi, WifiOff } from 'lucide-react'
 import { connectEmotionWS } from '../services/ws'
-import { emoColor, emoEmoji, emoLabel } from '../lib/emotions'
+import { drawFace } from '../lib/drawFace'
 
 // Back-pressure: chi gui frame moi khi da nhan ket qua frame truoc (in-flight = 1)
 // -> client tu khop toc do backend, KHONG don frame -> box khong tre don.
@@ -187,57 +187,10 @@ export default function WebcamView({ token, onFaces }) {
 
       const ctx = canvas.getContext('2d')
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      const W = canvas.width
-      const fontSize = Math.max(16, Math.round(W / 46))
-      const lw = Math.max(2, Math.round(W / 320))
-      ctx.font = `600 ${fontSize}px Geist, sans-serif`
-      ctx.textBaseline = 'middle'
-
       for (const f of shownRef.current) {
         const [x1, y1, x2, y2] = f.box
         // video lat guong (selfie), frame gui di KHONG lat -> lat toa do X
-        const fx1 = W - x2
-        const w = x2 - x1
-        const h = y2 - y1
-        const color = emoColor(f.emotion)
-        ctx.globalAlpha = Math.max(0, Math.min(1, f.alpha))
-
-        // khung mo + 4 goc ngam dam
-        ctx.strokeStyle = color
-        ctx.lineWidth = 1
-        ctx.globalAlpha *= 0.35
-        ctx.strokeRect(fx1, y1, w, h)
-        ctx.globalAlpha = Math.max(0, Math.min(1, f.alpha))
-        ctx.lineWidth = lw * 1.6
-        ctx.lineCap = 'round'
-        ctx.shadowColor = color
-        ctx.shadowBlur = 14
-        const c = Math.min(w, h) * 0.22
-        ctx.beginPath()
-        ctx.moveTo(fx1, y1 + c); ctx.lineTo(fx1, y1); ctx.lineTo(fx1 + c, y1)
-        ctx.moveTo(fx1 + w - c, y1); ctx.lineTo(fx1 + w, y1); ctx.lineTo(fx1 + w, y1 + c)
-        ctx.moveTo(fx1 + w, y1 + h - c); ctx.lineTo(fx1 + w, y1 + h); ctx.lineTo(fx1 + w - c, y1 + h)
-        ctx.moveTo(fx1 + c, y1 + h); ctx.lineTo(fx1, y1 + h); ctx.lineTo(fx1, y1 + h - c)
-        ctx.stroke()
-        ctx.shadowBlur = 0
-
-        // nhan: chip toi + cham mau
-        const label = `${emoEmoji(f.emotion)} ${emoLabel(f.emotion)}  ${(f.score * 100).toFixed(0)}%`
-        const padX = fontSize * 0.6
-        const th = fontSize * 1.9
-        const tw = ctx.measureText(label).width + padX * 2
-        const ly = y1 - th - 8 < 0 ? y1 + h + 8 : y1 - th - 8
-        ctx.fillStyle = 'rgba(6,7,11,0.82)'
-        ctx.beginPath()
-        if (ctx.roundRect) ctx.roundRect(fx1, ly, tw, th, th / 2)
-        else ctx.rect(fx1, ly, tw, th)
-        ctx.fill()
-        ctx.strokeStyle = color + '88'
-        ctx.lineWidth = 1
-        ctx.stroke()
-        ctx.fillStyle = '#fff'
-        ctx.fillText(label, fx1 + padX, ly + th / 2 + 1)
-        ctx.globalAlpha = 1
+        drawFace(ctx, { x: canvas.width - x2, y: y1, w: x2 - x1, h: y2 - y1, emotion: f.emotion, score: f.score, alpha: f.alpha })
       }
     }
 
