@@ -10,5 +10,6 @@ Thư mục này chỉ chứa tài liệu `.md`: đặc tả hệ thống và bá
 | 4 | [04-ky-thuat-khai-thac.md](04-ky-thuat-khai-thac.md) | Toàn bộ kỹ thuật dùng: tiền xử lý, tăng cường dữ liệu, CNN/transfer learning, YOLO, NMS, ONNX, lấy mẫu video, tổng hợp log |
 | 5 | [05-bao-cao-thuc-nghiem.md](05-bao-cao-thuc-nghiem.md) | Báo cáo thực nghiệm: cấu hình huấn luyện, kết quả đo được, đánh giá, hạn chế, hướng cải tiến |
 | 6 | [06-huong-dan-chay-va-test.md](06-huong-dan-chay-va-test.md) | Chạy local, URL UI, kịch bản test thủ công + tự động |
+| 7 | [07-khai-thac-du-lieu-khi-huan-luyen.md](07-khai-thac-du-lieu-khi-huan-luyen.md) | Đọc từng cell 2 notebook: dữ liệu được nạp, biến đổi, chia tập, huấn luyện, đánh giá ra sao + lỗi phát hiện & cách sửa |
 
-Đọc nhanh: **01 → 03 → 05**. Cần chi tiết kỹ thuật: **04**.
+Đọc nhanh: **01 → 03 → 05**. Cần chi tiết kỹ thuật: **04**. Train lại model: **07**.
