@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
+import AppShell from '../components/AppShell'
 import Landing from '../pages/Landing'
 import Live from '../pages/Live'
 import Login from '../pages/Login'
@@ -16,7 +17,14 @@ function RequireAuth({ children }) {
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Login /> },
-  { path: '/live', element: <RequireAuth><Live /></RequireAuth> },
-  { path: '/history', element: <RequireAuth><History /></RequireAuth> },
-  { path: '/analyze', element: <RequireAuth><Analyze /></RequireAuth> },
+  {
+    // Shell dung chung (sidebar giu nguyen khi doi trang -> vet chon truot muot)
+    element: <RequireAuth><AppShell /></RequireAuth>,
+    children: [
+      { path: '/live', element: <Live /> },
+      { path: '/analyze', element: <Analyze /> },
+      { path: '/history', element: <History /> },
+    ],
+  },
+  { path: '*', element: <Navigate to="/" replace /> },
 ])

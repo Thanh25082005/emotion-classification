@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Image as ImageIcon, Loader2, Video } from 'lucide-react'
 import { api } from '../services/api'
-import Layout from '../components/Layout'
 import Card from '../components/ui/Card'
 import UploadDropzone from '../components/UploadDropzone'
 import EmotionBadge from '../components/EmotionBadge'
@@ -110,7 +109,7 @@ export default function Analyze() {
   )
 
   return (
-    <Layout>
+    <>
       <div className="rise mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Phân tích ảnh và video</h1>
         <p className="mt-1 text-sm text-slate-400">Tải lên ảnh hoặc video ngắn để nhận diện cảm xúc trên khuôn mặt.</p>
@@ -178,7 +177,7 @@ export default function Analyze() {
           </Card>
         </div>
       )}
-    </Layout>
+    </>
   )
 }
 

@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react'
 import { useAuthStore } from '../stores/auth'
-import Layout from '../components/Layout'
 import Card from '../components/ui/Card'
 import WebcamView from '../components/WebcamView'
 import EmotionBars from '../components/EmotionBars'
@@ -29,7 +28,7 @@ export default function Live() {
   }
 
   return (
-    <Layout>
+    <>
       <div className="rise mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
           Nhận diện cảm xúc theo thời gian thực
@@ -93,6 +92,6 @@ export default function Live() {
           <EmotionTimeline samples={samples} />
         </div>
       </Card>
-    </Layout>
+    </>
   )
 }

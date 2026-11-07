@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 import { Download, BarChart3, Sparkles } from 'lucide-react'
 import { api } from '../services/api'
-import Layout from '../components/Layout'
 import Card from '../components/ui/Card'
 import Button from '../components/ui/Button'
 import EmotionBars from '../components/EmotionBars'
@@ -43,7 +42,7 @@ export default function History() {
   const dominant = data.length ? data.reduce((a, b) => (b.value > a.value ? b : a)).name : null
 
   return (
-    <Layout>
+    <>
       <div className="rise mb-6 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">Thống kê cảm xúc</h1>
@@ -123,6 +122,6 @@ export default function History() {
           </div>
         </div>
       )}
-    </Layout>
+    </>
   )
 }
