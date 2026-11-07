@@ -1,20 +1,32 @@
-// Button dung chung. variant: 'primary' | 'secondary' | 'ghost'. Bo goc pill nhat quan.
+import { forwardRef } from 'react'
+
+// Button dung chung. variant: 'primary' | 'secondary' | 'ghost'; size: 'sm' | 'md' | 'lg'.
 const VARIANTS = {
   primary:
-    'bg-gradient-to-r from-brand-500 to-sad text-white shadow-lg shadow-brand-500/25 hover:brightness-110',
-  secondary:
-    'bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/15 backdrop-blur',
-  ghost: 'text-slate-300 hover:bg-white/5 hover:text-white',
+    'bg-gradient-to-b from-accent-500 to-accent-600 text-white shadow-[0_8px_24px_-8px_rgba(108,114,255,0.7),inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110',
+  secondary: 'bg-white/[0.06] text-white ring-1 ring-white/10 hover:bg-white/[0.1] hover:ring-white/20',
+  ghost: 'text-slate-300 hover:bg-white/[0.06] hover:text-white',
+}
+const SIZES = {
+  sm: 'h-8 px-3 text-xs',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-12 px-6 text-[15px]',
 }
 
-export default function Button({ variant = 'primary', className = '', children, ...props }) {
+const Button = forwardRef(function Button(
+  { variant = 'primary', size = 'md', className = '', as: Tag = 'button', children, ...props },
+  ref,
+) {
   return (
-    <button
-      className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold
-        transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${className}`}
+    <Tag
+      ref={ref}
+      className={`inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200
+        active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...props}
     >
       {children}
-    </button>
+    </Tag>
   )
-}
+})
+
+export default Button
