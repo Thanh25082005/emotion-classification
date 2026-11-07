@@ -1,76 +1,132 @@
 @import 'tailwindcss';
 
-/* ===== Design tokens (dark-first, 1 accent gradient tim -> xanh) ===== */
+/* ===== Design tokens — dark-first, 1 accent (indigo -> sky) ===== */
 @theme {
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* base toi (xanh-den) */
-  --color-ink-950: #08080c;
-  --color-ink-900: #0d0d14;
-  --color-ink-850: #12121b;
-  --color-ink-800: #181826;
+  --color-bg: #06070b;
+  --color-surface: #0c0e14;
+  --color-surface-2: #11141c;
+  --color-surface-3: #171b25;
 
-  /* accent gradient */
-  --color-brand-400: #a78bfa;
-  --color-brand-500: #8b5cf6;
-  --color-brand-600: #6d5cf6;
+  --color-accent-300: #b4bcff;
+  --color-accent-400: #8f9bff;
+  --color-accent-500: #6c72ff;
+  --color-accent-600: #5458f0;
+  --color-sky-glow: #38bdf8;
 
-  /* mau theo cam xuc (nhat quan toan he thong) */
-  --color-happy: #f59e0b;
-  --color-sad: #3b82f6;
-  --color-angry: #ef4444;
+  /* mau theo cam xuc (nhat quan toan he thong, khop lib/emotions.js) */
+  --color-happy: #f5b331;
+  --color-sad: #4f8cff;
+  --color-angry: #f05252;
   --color-fear: #a78bfa;
-  --color-surprise: #fb923c;
-  --color-disgust: #22c55e;
+  --color-surprise: #fb8a3c;
+  --color-disgust: #34d399;
   --color-neutral: #94a3b8;
 
-  --radius-card: 1rem;
+  --radius-card: 1.125rem;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root { color-scheme: dark; }
 
 html, body, #root { min-height: 100%; }
 body {
-  background: #08080c;
-  color: #e2e8f0;
+  background: var(--color-bg);
+  color: #e5e7ef;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+::selection { background: rgba(108, 114, 255, 0.35); }
 
-/* Glow nen co dinh, khong che noi dung */
-.bg-glows::before {
+/* ===== Nen: luoi cham + vung sang mem (co dinh, khong che noi dung) ===== */
+.app-bg { position: relative; isolation: isolate; }
+.app-bg::before,
+.app-bg::after {
   content: '';
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+.app-bg::before {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+.app-bg::after {
   background:
-    radial-gradient(40rem 40rem at 12% -8%, rgba(139, 92, 246, 0.16), transparent 60%),
-    radial-gradient(36rem 36rem at 100% 0%, rgba(59, 130, 246, 0.14), transparent 55%),
-    radial-gradient(30rem 30rem at 80% 110%, rgba(139, 92, 246, 0.10), transparent 60%);
+    radial-gradient(48rem 32rem at 15% -10%, rgba(108, 114, 255, 0.16), transparent 60%),
+    radial-gradient(40rem 28rem at 95% 0%, rgba(56, 189, 248, 0.10), transparent 60%);
 }
 
-/* Glass panel */
-.glass {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 50px -20px rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(12px);
+/* ===== Be mat ===== */
+.panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 48px -24px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(14px);
 }
 
-/* Animations (ton trong prefers-reduced-motion) */
-@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+/* Vien gradient chay (dung cho the noi bat / dropzone khi keo) */
+.ring-gradient { position: relative; }
+.ring-gradient::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle, 0deg), transparent 0 60%, #6c72ff, #38bdf8, transparent 95%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-angle 3.2s linear infinite;
+  pointer-events: none;
+}
+@property --angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes spin-angle { to { --angle: 360deg; } }
+
+.text-gradient {
+  background: linear-gradient(90deg, #b4bcff, #6c72ff 45%, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===== Hieu ung ===== */
+@keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
 .live-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-.rise { animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-.bar-fill { transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1); }
-
-@media (prefers-reduced-motion: reduce) {
-  .live-dot, .rise { animation: none; }
-  .bar-fill { transition: none; }
+@keyframes scan { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+.scanline {
+  background: linear-gradient(180deg, transparent, rgba(108, 114, 255, 0.0) 40%, rgba(108, 114, 255, 0.28) 50%, transparent 60%);
+  animation: scan 2.8s var(--ease-out-expo) infinite;
 }
 
-/* Focus state ro rang (a11y) */
-*:focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 2px; }
+@keyframes drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+  66% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
+}
+.blob { animation: drift 18s ease-in-out infinite; will-change: transform; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.04) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot, .scanline, .blob, .skeleton, .ring-gradient::before { animation: none; }
+}
+
+/* Focus ro rang (a11y) */
+*:focus-visible { outline: 2px solid var(--color-accent-400); outline-offset: 2px; border-radius: 6px; }
+
+/* Thanh cuon gon */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.12) transparent; }
