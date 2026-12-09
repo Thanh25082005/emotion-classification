@@ -1,0 +1,4 @@
+# Checkpoint thuc nghiem (~27-35 MB/file), khong dua vao git
+*.pth
+*.onnx
+*.onnx.data
