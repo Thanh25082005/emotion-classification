@@ -26,7 +26,7 @@
 Emora là một ứng dụng web kết hợp **thị giác máy tính** và **khai thác dữ liệu ảnh**. Hệ thống dùng hai mô hình nối tiếp:
 
 1. **YOLOv8n**: tìm vị trí mọi khuôn mặt trong khung hình (huấn luyện trên WIDER FACE).
-2. **EfficientNet-B2**: phân loại vùng mặt vào 7 cảm xúc — `angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, `surprise` (huấn luyện trên FER2013).
+2. **EfficientNet-B2**: phân loại vùng mặt vào 7 cảm xúc — `angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, `surprise` (huấn luyện trên FER2013 với Weighted Cross-Entropy và tập val tách riêng).
 
 Cả hai mô hình được xuất sang **ONNX** và chạy bằng **ONNX Runtime** ngay trong tiến trình backend, tự chọn phần cứng phù hợp (NVIDIA CUDA → Intel OpenVINO → CPU). Kết quả không chỉ là nhãn của từng ảnh mà còn là **dữ liệu có thể khai thác**: lịch sử cảm xúc theo người dùng, dòng thời gian cảm xúc của video, file CSV để phân tích tiếp.
 
@@ -35,7 +35,8 @@ Cả hai mô hình được xuất sang **ONNX** và chạy bằng **ONNX Runtim
 | | |
 |---|---|
 | 🧠 **Mô hình** | YOLOv8n (phát hiện) + EfficientNet-B2 (phân loại), ONNX |
-| ⚡ **Hiệu năng** | ~158 ms / khung có 2 khuôn mặt ≈ **6,3 fps trên CPU** (Intel i7-14650HX) |
+| 🎯 **Độ chính xác** | Phát hiện mặt: AP@0.5 **0,652** trên WIDER FACE val (Haar: 0,136) · Cảm xúc: FER2013 test **69,9%** acc / Macro-F1 **0,686**, RAF-DB (ngoài miền) 65,1% — chi tiết ở [docs/05](docs/05-bao-cao-thuc-nghiem.md) |
+| ⚡ **Hiệu năng** | ~221 ms / khung 1280×720 có 1 khuôn mặt ≈ **4,5 fps chỉ với CPU** (Intel i7-1255U, đo trên video RAVDESS 1.620 khung) |
 | 🔒 **Riêng tư** | Ảnh và video **không bao giờ được lưu**, chỉ lưu nhãn đã trích xuất |
 | 🖥️ **Triển khai** | Một máy, `localhost`, SQLite — hoặc `docker compose up` |
 
@@ -55,7 +56,7 @@ Cả hai mô hình được xuất sang **ONNX** và chạy bằng **ONNX Runtim
 
 ### Kỹ thuật
 - **Không bao giờ dồn trễ**: client chỉ gửi khung mới khi đã nhận kết quả khung trước (back-pressure); server luôn xử lý **khung mới nhất** và bỏ khung cũ.
-- **Box mượt 60 fps**: client nội suy vị trí box giữa các kết quả, dù model chỉ chạy khoảng 6 fps.
+- **Box mượt 60 fps**: client nội suy vị trí box giữa các kết quả, dù model chỉ chạy khoảng 4–6 fps trên CPU.
 - **Nạp model một lần** lúc khởi động; suy luận chạy trong threadpool nên không chặn event loop.
 - **Xác thực JWT** cho cả REST và WebSocket; mật khẩu băm bằng bcrypt.
 
@@ -107,7 +108,7 @@ Inference chạy **trong cùng tiến trình** với backend: gọi hàm trực 
 flowchart LR
     A["Ảnh BGR<br/>H×W×3"] --> B["YOLOv8n ONNX<br/>letterbox 640 · NMS · conf ≥ 0.4"]
     B --> C["Cắt ROI<br/>từng khuôn mặt"]
-    C --> D["Tiền xử lý<br/>260×260 · RGB · /255 · chuẩn hoá ImageNet"]
+    C --> D["Tiền xử lý<br/>xám → 3 kênh · 260×260 · /255 · chuẩn hoá ImageNet"]
     D --> E["EfficientNet-B2 ONNX<br/>7 logits"]
     E --> F["Softmax → argmax"]
     F --> G["{box, emotion, score, probs}"]
@@ -366,6 +367,9 @@ emotion-classification/
 │   ├── notebooks/                  # notebook huấn luyện (Kaggle)
 │   │   ├── yolo-dectection.ipynb   #   YOLOv8n trên WIDER FACE
 │   │   └── efficientnet-b02.ipynb  #   EfficientNet-B2 trên FER2013
+│   ├── experiments/                # thực nghiệm so sánh (train lại, Haar vs YOLO, benchmark realtime)
+│   │   ├── results/                #   số liệu gốc: JSON, log từng epoch, đường học, ma trận nhầm lẫn
+│   │   └── checkpoints/            #   checkpoint thực nghiệm (không đưa vào git)
 │   └── models/                     # trọng số gốc + ONNX dùng khi chạy
 ├── backend/
 │   ├── app/
@@ -411,7 +415,7 @@ emotion-classification/
 ```mermaid
 flowchart LR
     N1["yolo-dectection.ipynb"] --> W1["best.pt"]
-    N2["efficientnet-b02.ipynb"] --> W2["efficientnet_b2_fer2013.pth"]
+    N2["experiments/train_classifier.py<br/>(lượt effnet_B, Kaggle GPU)"] --> W2["efficientnet_b2_fer2013.pth"]
     W1 & W2 --> X["export_to_onnx.py"]
     X --> O1["face_yolo.onnx"]
     X --> O2["emotion_effnet.onnx<br/>+ .onnx.data"]
@@ -499,10 +503,12 @@ Dự án **chưa có file `LICENSE`**. Cho tới khi nhóm chọn và thêm gi�
 - [x] Bộ tài liệu đặc tả + báo cáo khai thác dữ liệu ảnh
 
 ### 🔜 Ngắn hạn — chất lượng mô hình
-- [ ] Tách tập validation riêng; báo cáo F1 macro + ma trận nhầm lẫn
-- [ ] Xử lý mất cân bằng lớp (class weights / `WeightedRandomSampler`)
-- [ ] Khớp miền dữ liệu: chuyển ROI sang ảnh xám như lúc train
-- [ ] Thêm lề 10–20% quanh box khi cắt khuôn mặt
+- [x] Tách tập validation riêng; báo cáo F1 macro + ma trận nhầm lẫn
+- [x] Xử lý mất cân bằng lớp (Weighted Cross-Entropy)
+- [x] Thực nghiệm so sánh: Haar vs YOLO, CNN tự xây vs EfficientNet-B2, augmentation, trọng số lớp, màu vs xám (`ai-service/experiments/`)
+- [x] Khớp miền dữ liệu: chuyển ROI sang ảnh xám như lúc train
+- [x] Cắt khuôn mặt theo hình vuông cùng tâm box (box YOLO cao ~1,4× bề rộng); lề ×1,1–1,2 đã thử, không tốt hơn
+- [ ] Hạ NMS IoU của YOLO về 0,5 để bỏ box trùng trên cùng một mặt (cần đo lại AP trên WIDER val)
 
 ### 🔭 Trung hạn — hiệu năng & sản phẩm
 - [ ] Gom mọi khuôn mặt trong 1 khung thành 1 batch cho EfficientNet

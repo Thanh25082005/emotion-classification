@@ -32,7 +32,7 @@ Hệ thống dùng **2 bộ dữ liệu ảnh công khai**, mỗi bộ cho một
 2. **Độ phân giải thấp (48×48) và ảnh xám:** chi tiết vi biểu cảm (nếp nhăn mũi của disgust, mắt mở to của fear) dễ mất. Ảnh được phóng lên 260×260 để khớp đầu vào EfficientNet-B2 — phóng to không thêm thông tin, chỉ để tận dụng trọng số ImageNet.
 3. **Nhiễu nhãn:** nhãn gán thủ công, có ảnh sai nhãn, ảnh không phải mặt, ảnh hoạt hình, có watermark. Độ chính xác của con người trên FER2013 chỉ khoảng 65 ± 5%.
 4. **Nhập nhằng ngữ nghĩa giữa các lớp:** fear ↔ surprise (cùng mở to mắt/miệng), sad ↔ neutral, angry ↔ disgust. Đây là các cặp nhầm lẫn điển hình.
-5. **Lệch miền (domain shift) khi triển khai:** model học trên ảnh xám 48×48 đã căn mặt sẵn, nhưng lúc chạy thật nhận **ảnh màu** do YOLO cắt ra từ webcam, góc nghiêng, ánh sáng khác. (`ImageFolder` đọc PNG xám thành 3 kênh giống nhau, nên model chưa từng thấy ảnh màu.)
+5. **Lệch miền (domain shift) khi triển khai:** model học trên ảnh xám 48×48 đã căn mặt sẵn, nhưng lúc chạy thật nhận **ảnh màu** do YOLO cắt ra từ webcam, góc nghiêng, ánh sáng khác. (`ImageFolder` đọc PNG xám thành 3 kênh giống nhau, nên model chưa từng thấy ảnh màu.) Phần màu đã được khớp: lúc chạy, vùng mặt được chuyển sang xám trước khi đưa vào model.
 
 ## 2. WIDER FACE — phát hiện khuôn mặt
 
