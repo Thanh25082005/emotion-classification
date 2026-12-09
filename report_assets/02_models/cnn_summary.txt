@@ -1,0 +1,112 @@
+============================================================================================================================================
+Layer (type (var_name))                  Input Shape               Output Shape              Param #                   Trainable
+============================================================================================================================================
+EmotionCNN (EmotionCNN)                  [1, 1, 48, 48]            [1, 7]                    --                        True
+├─Sequential (features)                  [1, 1, 48, 48]            [1, 512, 3, 3]            --                        True
+│    └─Sequential (0)                    [1, 1, 48, 48]            [1, 64, 24, 24]           --                        True
+│    │    └─Conv2d (0)                   [1, 1, 48, 48]            [1, 64, 48, 48]           576                       True
+│    │    └─BatchNorm2d (1)              [1, 64, 48, 48]           [1, 64, 48, 48]           128                       True
+│    │    └─ReLU (2)                     [1, 64, 48, 48]           [1, 64, 48, 48]           --                        --
+│    │    └─Conv2d (3)                   [1, 64, 48, 48]           [1, 64, 48, 48]           36,864                    True
+│    │    └─BatchNorm2d (4)              [1, 64, 48, 48]           [1, 64, 48, 48]           128                       True
+│    │    └─ReLU (5)                     [1, 64, 48, 48]           [1, 64, 48, 48]           --                        --
+│    │    └─MaxPool2d (6)                [1, 64, 48, 48]           [1, 64, 24, 24]           --                        --
+│    │    └─Dropout (7)                  [1, 64, 24, 24]           [1, 64, 24, 24]           --                        --
+│    └─Sequential (1)                    [1, 64, 24, 24]           [1, 128, 12, 12]          --                        True
+│    │    └─Conv2d (0)                   [1, 64, 24, 24]           [1, 128, 24, 24]          73,728                    True
+│    │    └─BatchNorm2d (1)              [1, 128, 24, 24]          [1, 128, 24, 24]          256                       True
+│    │    └─ReLU (2)                     [1, 128, 24, 24]          [1, 128, 24, 24]          --                        --
+│    │    └─Conv2d (3)                   [1, 128, 24, 24]          [1, 128, 24, 24]          147,456                   True
+│    │    └─BatchNorm2d (4)              [1, 128, 24, 24]          [1, 128, 24, 24]          256                       True
+│    │    └─ReLU (5)                     [1, 128, 24, 24]          [1, 128, 24, 24]          --                        --
+│    │    └─MaxPool2d (6)                [1, 128, 24, 24]          [1, 128, 12, 12]          --                        --
+│    │    └─Dropout (7)                  [1, 128, 12, 12]          [1, 128, 12, 12]          --                        --
+│    └─Sequential (2)                    [1, 128, 12, 12]          [1, 256, 6, 6]            --                        True
+│    │    └─Conv2d (0)                   [1, 128, 12, 12]          [1, 256, 12, 12]          294,912                   True
+│    │    └─BatchNorm2d (1)              [1, 256, 12, 12]          [1, 256, 12, 12]          512                       True
+│    │    └─ReLU (2)                     [1, 256, 12, 12]          [1, 256, 12, 12]          --                        --
+│    │    └─Conv2d (3)                   [1, 256, 12, 12]          [1, 256, 12, 12]          589,824                   True
+│    │    └─BatchNorm2d (4)              [1, 256, 12, 12]          [1, 256, 12, 12]          512                       True
+│    │    └─ReLU (5)                     [1, 256, 12, 12]          [1, 256, 12, 12]          --                        --
+│    │    └─MaxPool2d (6)                [1, 256, 12, 12]          [1, 256, 6, 6]            --                        --
+│    │    └─Dropout (7)                  [1, 256, 6, 6]            [1, 256, 6, 6]            --                        --
+│    └─Sequential (3)                    [1, 256, 6, 6]            [1, 512, 3, 3]            --                        True
+│    │    └─Conv2d (0)                   [1, 256, 6, 6]            [1, 512, 6, 6]            1,179,648                 True
+│    │    └─BatchNorm2d (1)              [1, 512, 6, 6]            [1, 512, 6, 6]            1,024                     True
+│    │    └─ReLU (2)                     [1, 512, 6, 6]            [1, 512, 6, 6]            --                        --
+│    │    └─Conv2d (3)                   [1, 512, 6, 6]            [1, 512, 6, 6]            2,359,296                 True
+│    │    └─BatchNorm2d (4)              [1, 512, 6, 6]            [1, 512, 6, 6]            1,024                     True
+│    │    └─ReLU (5)                     [1, 512, 6, 6]            [1, 512, 6, 6]            --                        --
+│    │    └─MaxPool2d (6)                [1, 512, 6, 6]            [1, 512, 3, 3]            --                        --
+│    │    └─Dropout (7)                  [1, 512, 3, 3]            [1, 512, 3, 3]            --                        --
+├─Sequential (classifier)                [1, 512, 3, 3]            [1, 7]                    --                        True
+│    └─Flatten (0)                       [1, 512, 3, 3]            [1, 4608]                 --                        --
+│    └─Linear (1)                        [1, 4608]                 [1, 512]                  2,359,296                 True
+│    └─BatchNorm1d (2)                   [1, 512]                  [1, 512]                  1,024                     True
+│    └─ReLU (3)                          [1, 512]                  [1, 512]                  --                        --
+│    └─Dropout (4)                       [1, 512]                  [1, 512]                  --                        --
+│    └─Linear (5)                        [1, 512]                  [1, 7]                    3,591                     True
+============================================================================================================================================
+Total params: 7,050,055
+Trainable params: 7,050,055
+Non-trainable params: 0
+Total mult-adds (Units.MEGABYTES): 470.84
+============================================================================================================================================
+Input size (MB): 0.01
+Forward/backward pass size (MB): 8.86
+Params size (MB): 28.20
+Estimated Total Size (MB): 37.07
+============================================================================================================================================
+
+EmotionCNN(
+  (features): Sequential(
+    (0): Sequential(
+      (0): Conv2d(1, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(64, 64, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout(p=0.25, inplace=False)
+    )
+    (1): Sequential(
+      (0): Conv2d(64, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(128, 128, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout(p=0.25, inplace=False)
+    )
+    (2): Sequential(
+      (0): Conv2d(128, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout(p=0.25, inplace=False)
+    )
+    (3): Sequential(
+      (0): Conv2d(256, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (1): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (2): ReLU(inplace=True)
+      (3): Conv2d(512, 512, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False)
+      (4): BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+      (5): ReLU(inplace=True)
+      (6): MaxPool2d(kernel_size=2, stride=2, padding=0, dilation=1, ceil_mode=False)
+      (7): Dropout(p=0.25, inplace=False)
+    )
+  )
+  (classifier): Sequential(
+    (0): Flatten(start_dim=1, end_dim=-1)
+    (1): Linear(in_features=4608, out_features=512, bias=False)
+    (2): BatchNorm1d(512, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (3): ReLU(inplace=True)
+    (4): Dropout(p=0.5, inplace=False)
+    (5): Linear(in_features=512, out_features=7, bias=True)
+  )
+)

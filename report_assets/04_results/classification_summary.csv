@@ -1,0 +1,16 @@
+model,description,checkpoint,selected_on,dataset,domain,n,accuracy,macro_f1,weighted_f1
+old_effnet,EfficientNet-B2 cũ (notebook),efficientnet_b2_fer2013.pth (model cũ),TEST (lạc quan),fer_test,trong miền,7178,0.7126,0.7057,0.7129
+old_effnet,EfficientNet-B2 cũ (notebook),efficientnet_b2_fer2013.pth (model cũ),TEST (lạc quan),raf_color,ngoài miền,3068,0.6258,0.4455,0.617
+old_effnet,EfficientNet-B2 cũ (notebook),efficientnet_b2_fer2013.pth (model cũ),TEST (lạc quan),raf_gray,ngoài miền,3068,0.6281,0.4614,0.6294
+effnet_A,EfficientNet-B2 · aug,effnet_A.pth,validation,fer_test,trong miền,7178,0.6967,0.6783,0.6948
+effnet_A,EfficientNet-B2 · aug,effnet_A.pth,validation,raf_color,ngoài miền,3068,0.3768,0.3242,0.4093
+effnet_A,EfficientNet-B2 · aug,effnet_A.pth,validation,raf_gray,ngoài miền,3068,0.6258,0.4742,0.6235
+effnet_B,EfficientNet-B2 · aug + W-CE,effnet_B.pth,validation,fer_test,trong miền,7178,0.6991,0.6865,0.6983
+effnet_B,EfficientNet-B2 · aug + W-CE,effnet_B.pth,validation,raf_color,ngoài miền,3068,0.5316,0.402,0.544
+effnet_B,EfficientNet-B2 · aug + W-CE,effnet_B.pth,validation,raf_gray,ngoài miền,3068,0.6509,0.4803,0.6486
+cnn_noaug,CNN tự xây · không aug,cnn_noaug.pth,validation,fer_test,trong miền,7178,0.6708,0.6549,0.6709
+cnn_noaug,CNN tự xây · không aug,cnn_noaug.pth,validation,raf_gray,ngoài miền,3068,0.5847,0.3968,0.5832
+cnn_aug,CNN tự xây · aug,cnn_aug.pth,validation,fer_test,trong miền,7178,0.6819,0.661,0.679
+cnn_aug,CNN tự xây · aug,cnn_aug.pth,validation,raf_gray,ngoài miền,3068,0.6483,0.4621,0.6377
+cnn_aug_w,CNN tự xây · aug + W-CE,cnn_aug_w.pth,validation,fer_test,trong miền,7178,0.6757,0.6475,0.6733
+cnn_aug_w,CNN tự xây · aug + W-CE,cnn_aug_w.pth,validation,raf_gray,ngoài miền,3068,0.6561,0.4713,0.6507

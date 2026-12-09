@@ -1,0 +1,359 @@
+{
+  "environment": {
+    "cpu": "12th Gen Intel(R) Core(TM) i7-1255U",
+    "logical_threads": 12,
+    "physical_cores": 10,
+    "ram_gb": 15.3,
+    "os": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "device": "CPU (khong GPU)",
+    "onnxruntime": "1.23.2",
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "opencv": "4.13.0",
+    "opencv_threads": 12,
+    "threads_setting": "OpenCV 12 luong; ONNX Runtime mac dinh (intra-op = so loi vat ly)",
+    "input_resolution": [
+      1280,
+      720
+    ],
+    "input_fps": 29.84108700150495,
+    "frame_skip": "khong (xu ly moi khung, tuan tu, batch 1)"
+  },
+  "results": [
+    {
+      "pipeline": "YOLOv8n + EfficientNet-B2",
+      "key": "ours",
+      "frames": 1617,
+      "warmup_frames_skipped": 3,
+      "latency_ms": {
+        "mean": 220.9110986078026,
+        "p50": 219.2326910007978,
+        "p95": 261.0766948040691
+      },
+      "fps": 4.526707830897003,
+      "detect_ms_mean": 165.96089139377685,
+      "classify_ms_per_face": 54.926479859312636,
+      "face_found_rate": 1.0,
+      "label_changes": 143,
+      "label_changes_per_video_sec": 2.6390076940106417,
+      "label_changes_per_100_frames": 8.843537414965986,
+      "rss_mb_peak": 635.515625,
+      "cpu_percent_avg": 1157.9,
+      "labeled_frames": {
+        "n": 1617,
+        "accuracy": 0.4489795918367347,
+        "macro_f1": 0.40935636943886794,
+        "confusion_matrix": [
+          [
+            94,
+            0,
+            0,
+            8,
+            87,
+            40,
+            10
+          ],
+          [
+            101,
+            4,
+            0,
+            0,
+            33,
+            114,
+            0
+          ],
+          [
+            14,
+            0,
+            33,
+            0,
+            120,
+            76,
+            20
+          ],
+          [
+            0,
+            0,
+            0,
+            219,
+            1,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0,
+            191,
+            4,
+            8
+          ],
+          [
+            5,
+            0,
+            12,
+            0,
+            96,
+            111,
+            1
+          ],
+          [
+            2,
+            0,
+            15,
+            34,
+            86,
+            3,
+            74
+          ]
+        ]
+      },
+      "labeled_segments_majority": {
+        "n": 14,
+        "accuracy": 0.5,
+        "macro_f1": 0.4387755102040816,
+        "per_segment": [
+          {
+            "segment": "0",
+            "true": "neutral",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "1",
+            "true": "happy",
+            "predicted": "happy"
+          },
+          {
+            "segment": "2",
+            "true": "sad",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "3",
+            "true": "angry",
+            "predicted": "angry"
+          },
+          {
+            "segment": "4",
+            "true": "fear",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "5",
+            "true": "disgust",
+            "predicted": "sad"
+          },
+          {
+            "segment": "6",
+            "true": "surprise",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "7",
+            "true": "neutral",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "8",
+            "true": "happy",
+            "predicted": "happy"
+          },
+          {
+            "segment": "9",
+            "true": "sad",
+            "predicted": "sad"
+          },
+          {
+            "segment": "10",
+            "true": "angry",
+            "predicted": "sad"
+          },
+          {
+            "segment": "11",
+            "true": "fear",
+            "predicted": "sad"
+          },
+          {
+            "segment": "12",
+            "true": "disgust",
+            "predicted": "angry"
+          },
+          {
+            "segment": "13",
+            "true": "surprise",
+            "predicted": "surprise"
+          }
+        ]
+      }
+    },
+    {
+      "pipeline": "Haar Cascade + CNN tu xay",
+      "key": "baseline",
+      "frames": 1617,
+      "warmup_frames_skipped": 3,
+      "latency_ms": {
+        "mean": 125.43593565048502,
+        "p50": 115.25924500165274,
+        "p95": 184.0642751994892
+      },
+      "fps": 7.972197080638855,
+      "detect_ms_mean": 59.54225989160198,
+      "classify_ms_per_face": 64.99183338986538,
+      "face_found_rate": 0.9888682745825603,
+      "label_changes": 280,
+      "label_changes_per_video_sec": 5.1672877924683895,
+      "label_changes_per_100_frames": 17.316017316017316,
+      "rss_mb_peak": 754.68359375,
+      "cpu_percent_avg": 1090.1,
+      "labeled_frames": {
+        "n": 1599,
+        "accuracy": 0.5465916197623515,
+        "macro_f1": 0.5314613259606876,
+        "confusion_matrix": [
+          [
+            42,
+            24,
+            89,
+            0,
+            41,
+            2,
+            41
+          ],
+          [
+            13,
+            133,
+            65,
+            0,
+            17,
+            13,
+            0
+          ],
+          [
+            0,
+            6,
+            167,
+            0,
+            14,
+            28,
+            41
+          ],
+          [
+            0,
+            0,
+            0,
+            208,
+            1,
+            11,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            178,
+            12,
+            14
+          ],
+          [
+            0,
+            7,
+            146,
+            0,
+            14,
+            52,
+            6
+          ],
+          [
+            0,
+            0,
+            5,
+            13,
+            102,
+            0,
+            94
+          ]
+        ]
+      },
+      "labeled_segments_majority": {
+        "n": 14,
+        "accuracy": 0.5714285714285714,
+        "macro_f1": 0.5111111111111112,
+        "per_segment": [
+          {
+            "segment": "0",
+            "true": "neutral",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "1",
+            "true": "happy",
+            "predicted": "happy"
+          },
+          {
+            "segment": "2",
+            "true": "sad",
+            "predicted": "fear"
+          },
+          {
+            "segment": "3",
+            "true": "angry",
+            "predicted": "fear"
+          },
+          {
+            "segment": "4",
+            "true": "fear",
+            "predicted": "fear"
+          },
+          {
+            "segment": "5",
+            "true": "disgust",
+            "predicted": "fear"
+          },
+          {
+            "segment": "6",
+            "true": "surprise",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "7",
+            "true": "neutral",
+            "predicted": "neutral"
+          },
+          {
+            "segment": "8",
+            "true": "happy",
+            "predicted": "happy"
+          },
+          {
+            "segment": "9",
+            "true": "sad",
+            "predicted": "fear"
+          },
+          {
+            "segment": "10",
+            "true": "angry",
+            "predicted": "fear"
+          },
+          {
+            "segment": "11",
+            "true": "fear",
+            "predicted": "fear"
+          },
+          {
+            "segment": "12",
+            "true": "disgust",
+            "predicted": "disgust"
+          },
+          {
+            "segment": "13",
+            "true": "surprise",
+            "predicted": "surprise"
+          }
+        ]
+      }
+    }
+  ]
+}

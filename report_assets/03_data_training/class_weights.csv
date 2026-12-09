@@ -1,0 +1,8 @@
+class_name,n_train,raw_weight_sqrt_N_over_K_nc,weight_normalized_mean1
+angry,3596,1.0131,0.8056
+disgust,392,3.0686,2.4399
+fear,3687,1.0006,0.7956
+happy,6493,0.754,0.5995
+neutral,4469,0.9088,0.7226
+sad,4347,0.9215,0.7327
+surprise,2854,1.1372,0.9042

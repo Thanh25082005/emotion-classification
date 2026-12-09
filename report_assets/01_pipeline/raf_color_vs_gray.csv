@@ -1,0 +1,10 @@
+model,mode,images,processed,accuracy,macro_f1,weighted_f1,roi
+old_effnet,màu,3068,3068,0.6258,0.4455,0.617,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+old_effnet,xám,3068,3068,0.6281,0.4614,0.6294,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+effnet_A,màu,3068,3068,0.3768,0.3242,0.4093,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+effnet_A,xám,3068,3068,0.6258,0.4742,0.6235,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+effnet_B,màu,3068,3068,0.5316,0.402,0.544,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+effnet_B,xám,3068,3068,0.6509,0.4803,0.6486,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+cnn_noaug,xám,3068,3068,0.5847,0.3968,0.5832,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+cnn_aug,xám,3068,3068,0.6483,0.4621,0.6377,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
+cnn_aug_w,xám,3068,3068,0.6561,0.4713,0.6507,"ảnh mặt đã căn chỉnh của RAF-DB (aligned 100×100), không qua detector"
