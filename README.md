@@ -9,7 +9,7 @@
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-1.23-005CED?logo=onnx&logoColor=white)
 ![YOLOv8](https://img.shields.io/badge/YOLOv8n-face-111?logo=yolo)
-![Tests](https://img.shields.io/badge/tests-4%2F4_passing-22c55e)
+[![CI](https://github.com/Thanh25082005/emotion-classification/actions/workflows/ci.yml/badge.svg)](https://github.com/Thanh25082005/emotion-classification/actions/workflows/ci.yml)
 
 [Bắt đầu nhanh](#-bắt-đầu-nhanh) ·
 [Kiến trúc](#-kiến-trúc-tổng-thể) ·
