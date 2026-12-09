@@ -209,14 +209,16 @@ In đường dẫn + dung lượng (~31 MB) của `efficientnet_b2_fer2013.pth`.
 
 ### Vấn đề & cách sửa (EfficientNet)
 
+> Notebook `efficientnet-b02.ipynb` là lần train đầu. Model đang chạy trong app đã được **train lại** bằng [`ai-service/experiments/train_classifier.py`](../ai-service/experiments/train_classifier.py) (lượt `effnet_B`), xử lý các vấn đề 1–6 bên dưới. Số liệu ở [05-bao-cao-thuc-nghiem.md](05-bao-cao-thuc-nghiem.md) mục 3.
+
 | # | Vấn đề | Ảnh hưởng | Cách sửa |
 |---|---|---|---|
-| 1 | **Tập test dùng làm validation** (chọn checkpoint, giảm LR, early stopping) | Accuracy báo cáo bị **lạc quan** — model đã được "chọn" theo test | Tách 10% train làm val (stratified); chỉ chạm test 1 lần cuối |
-| 2 | **Không xử lý mất cân bằng** (disgust 1,5%, happy 25%) | Gần như không bao giờ dự đoán `disgust` | `CrossEntropyLoss(weight=...)` hoặc `WeightedRandomSampler` |
-| 3 | Chỉ đo accuracy | Che giấu lớp yếu | In `classification_report` + `confusion_matrix`, dùng **F1 macro** |
-| 4 | Không lưu output/biểu đồ học | Không có số liệu để báo cáo | Lưu `history` (loss/acc mỗi epoch) ra CSV + vẽ đường học |
-| 5 | Train trên ảnh xám nhưng chạy thật trên ảnh màu | Lệch miền | Thêm `transforms.Grayscale(3)` vào cả train/test **và** chuyển ROI sang xám lúc chạy; hoặc thêm `RandomGrayscale` + dữ liệu màu |
-| 6 | Không ghi seed cho PyTorch | Kết quả không tái lập | `torch.manual_seed(42)`, `np.random.seed(42)` |
+| 1 | **Tập test dùng làm validation** (chọn checkpoint, giảm LR, early stopping) | Accuracy báo cáo bị **lạc quan** — model đã được "chọn" theo test | Tách 10% train làm val (stratified); chỉ chạm test 1 lần cuối — **đã sửa** |
+| 2 | **Không xử lý mất cân bằng** (disgust 1,5%, happy 25%) | Gần như không bao giờ dự đoán `disgust` | `CrossEntropyLoss(weight=...)` hoặc `WeightedRandomSampler` — **đã sửa** (Weighted CE, trọng số √ nghịch đảo tần suất) |
+| 3 | Chỉ đo accuracy | Che giấu lớp yếu | In `classification_report` + `confusion_matrix`, dùng **F1 macro** — **đã sửa** |
+| 4 | Không lưu output/biểu đồ học | Không có số liệu để báo cáo | Lưu `history` (loss/acc mỗi epoch) ra CSV + vẽ đường học — **đã sửa** |
+| 5 | Train trên ảnh xám nhưng chạy thật trên ảnh màu | Lệch miền | Thêm `transforms.Grayscale(3)` vào cả train/test **và** chuyển ROI sang xám lúc chạy; hoặc thêm `RandomGrayscale` + dữ liệu màu — **đã sửa** (đo trên RAF-DB: acc 0,532 → 0,651) |
+| 6 | Không ghi seed cho PyTorch | Kết quả không tái lập | `torch.manual_seed(42)`, `np.random.seed(42)` — **đã sửa** |
 | 7 | Resize 48 → 260 tốn GPU gấp ~29 lần diện tích | Train chậm | Chấp nhận (cần cho B2), hoặc thử B0 ở 224 |
 
 Mã sửa gợi ý cho các vấn đề 1–4:
@@ -274,20 +276,20 @@ Bảng đối chiếu **train ↔ lúc chạy** (lệch ở đâu là model sai 
 | Thuộc tính | Notebook (transform 'test') | `preprocess_face()` | Khớp? |
 |---|---|---|---|
 | Kích thước | `Resize((260,260))` | `cv2.resize(…, (260,260))` | ✔ |
-| Thứ tự kênh | RGB (PIL) | `BGR2RGB` | ✔ |
+| Thứ tự kênh | RGB (PIL) | `GRAY2RGB` | ✔ |
 | Thang giá trị | `ToTensor` → [0,1] | `/255.0` | ✔ |
 | Chuẩn hoá | mean/std ImageNet | cùng mean/std | ✔ |
 | Bố cục | CHW + batch | `transpose(2,0,1)[None]` | ✔ |
 | Thứ tự nhãn | `ImageFolder.classes` | `EMOTIONS` | ✔ |
-| Màu sắc | **xám** nhân 3 kênh | **màu** | ✘ (xem vấn đề #5) |
+| Màu sắc | **xám** nhân 3 kênh | `BGR2GRAY` → nhân 3 kênh | ✔ (đã sửa vấn đề #5 phía suy luận) |
 
 ## Checklist khi train lại
 
-- [ ] Đặt seed (Python, NumPy, PyTorch).
+- [x] Đặt seed (Python, NumPy, PyTorch).
 - [ ] EDA: phân bố lớp (FER), kích thước & số mặt/ảnh (WIDER).
-- [ ] Chia train/val/test riêng biệt; test chỉ dùng 1 lần.
-- [ ] Xử lý mất cân bằng lớp.
-- [ ] Lưu lịch sử loss/metric mỗi epoch + biểu đồ.
-- [ ] Báo cáo P/R/mAP (YOLO) và accuracy + F1 macro + ma trận nhầm lẫn (EffNet).
-- [ ] In `train_dataset.classes` và đối chiếu với `EMOTIONS`.
+- [x] Chia train/val/test riêng biệt; test chỉ dùng 1 lần.
+- [x] Xử lý mất cân bằng lớp.
+- [x] Lưu lịch sử loss/metric mỗi epoch + biểu đồ.
+- [x] Báo cáo P/R/mAP (YOLO) và accuracy + F1 macro + ma trận nhầm lẫn (EffNet).
+- [x] In `train_dataset.classes` và đối chiếu với `EMOTIONS`.
 - [ ] Export ONNX → chạy `ai-service/test_image.py` để xác nhận.

@@ -1,0 +1,8 @@
+raf_id,raf_name,model_label,model_index,test_images
+1,Surprise,surprise,6,329
+2,Fear,fear,2,74
+3,Disgust,disgust,1,160
+4,Happiness,happy,3,1185
+5,Sadness,sad,5,478
+6,Anger,angry,0,162
+7,Neutral,neutral,4,680

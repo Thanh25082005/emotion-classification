@@ -39,12 +39,32 @@ def softmax(x):
 
 
 def preprocess_face(face_bgr):
-    """Tien xu ly KHOP voi luc train: resize 260, doi sang RGB, /255, chuan hoa ImageNet, NCHW."""
-    img = cv2.resize(face_bgr, (EFFNET_INPUT, EFFNET_INPUT))
-    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+    """Tien xu ly KHOP voi luc train: xam -> 3 kenh, resize 260, /255, chuan hoa ImageNet, NCHW.
+
+    FER2013 la anh xam; ImageFolder doc thanh RGB voi 3 kenh GIONG NHAU, nen model chua tung
+    thay anh mau. Chuyen ROI sang xam roi nhan lai 3 kenh de khop dung phan phoi luc train.
+    """
+    gray = cv2.cvtColor(face_bgr, cv2.COLOR_BGR2GRAY)
+    gray = cv2.resize(gray, (EFFNET_INPUT, EFFNET_INPUT))
+    img = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB).astype(np.float32) / 255.0
     img = (img - MEAN) / STD
     img = np.transpose(img, (2, 0, 1))[None, ...]   # (1, 3, H, W)
     return img.astype(np.float32)
+
+
+def square_crop(frame_bgr, box, scale=1.0):
+    """Cat vung VUONG canh = scale * canh dai cua box, cung tam, cat bot phan tran khung.
+
+    Box YOLO (hoc tu WIDER FACE) thuong cao gap ~1,4 lan be rong; resize thang ve 260x260 lam
+    mat bi bop ngang, lech voi anh FER2013 (mat vuong, can giua). Cat vuong giu dung ti le mat.
+    Da kiem chung tren video RAVDESS dien vien 03-04 (tach rieng voi video benchmark): acc
+    0,558 -> 0,583, Macro-F1 0,509 -> 0,548 (xem ai-service/experiments/results/crop_study.csv).
+    """
+    x1, y1, x2, y2 = box
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    half = max(x2 - x1, y2 - y1) * scale / 2
+    h, w = frame_bgr.shape[:2]
+    return frame_bgr[max(0, int(cy - half)):min(h, int(cy + half)), max(0, int(cx - half)):min(w, int(cx + half))]
 
 
 class EmotionPipeline:
@@ -66,7 +86,7 @@ class EmotionPipeline:
         out = []
         for box in results.boxes.xyxy.cpu().numpy().astype(int):
             x1, y1, x2, y2 = box
-            face = frame_bgr[max(0, y1):y2, max(0, x1):x2]
+            face = square_crop(frame_bgr, box)   # box tra ve van la box YOLO goc
             if face.size == 0:
                 continue
             logits = self.classifier.run(None, {self.in_name: preprocess_face(face)})[0][0]

@@ -57,7 +57,7 @@ Chi tiết từng bộ: [02-du-lieu-anh.md](02-du-lieu-anh.md).
 | ToTensor (/255) | ✔ | ✔ | Đưa về [0,1] |
 | Normalize mean/std ImageNet | ✔ | ✔ | Khớp phân phối mà trọng số pretrained đã học |
 
-Lúc chạy, `preprocess_face()` tái hiện **đúng** nhánh test bằng OpenCV + NumPy (không cần PyTorch): resize → BGR→RGB → /255 → chuẩn hoá → HWC→NCHW.
+Lúc chạy, `preprocess_face()` tái hiện **đúng** nhánh test bằng OpenCV + NumPy (không cần PyTorch): BGR→xám → resize → xám→3 kênh → /255 → chuẩn hoá → HWC→NCHW. Bước chuyển xám để khớp FER2013 (ảnh xám, `ImageFolder` nhân thành 3 kênh giống nhau).
 
 ### Detector (YOLOv8n)
 
@@ -68,7 +68,8 @@ Ultralytics tự áp dụng: letterbox về 640×640, mosaic augmentation (tắt
 Không trích đặc trưng thủ công (HOG, LBP…). Cả hai model là **CNN học đặc trưng tự động**:
 
 - **YOLOv8n** — fine-tune từ `yolov8n.pt` (COCO), 1 lớp `face`, 50 epoch, AdamW lr 0.001, cosine LR. Kết quả: `best.pt`.
-- **EfficientNet-B2** — trọng số ImageNet, thay head bằng `Dropout(0.5) + Linear(1408 → 7)`, fine-tune toàn mạng, Adam lr 0.001 + weight decay 1e-4, ReduceLROnPlateau, EarlyStopping (patience 7), tối đa 100 epoch, lưu checkpoint có test accuracy cao nhất. Kết quả: `efficientnet_b2_fer2013.pth`.
+- **EfficientNet-B2** — trọng số ImageNet, thay head bằng `Dropout(0.5) + Linear(1408 → 7)` (sau Dropout 0.3 có sẵn), fine-tune toàn mạng (7,71 triệu tham số). Tách 10% train làm val (phân tầng, seed 42). Loss là Weighted Cross-Entropy. Adam lr 0.001 + weight decay 1e-4. ReduceLROnPlateau và EarlyStopping (patience 7) đều theo val loss, tối đa 60 epoch. Lưu checkpoint có val Macro-F1 cao nhất. Script: `ai-service/experiments/train_classifier.py` (lượt `effnet_B`). Kết quả: `efficientnet_b2_fer2013.pth`.
+- **CNN tự xây (baseline)** — 4 khối [Conv3×3-BN-ReLU ×2 → MaxPool → Dropout 0.25] (64→128→256→512 kênh), FC 4608→512→7, đầu vào xám 48×48, khoảng 7,05 triệu tham số. Dùng cùng cách tách dữ liệu và cùng quy trình train để so sánh với EfficientNet-B2.
 
 Kỹ thuật chi tiết: [04-ky-thuat-khai-thac.md](04-ky-thuat-khai-thac.md).
 
@@ -77,7 +78,8 @@ Kỹ thuật chi tiết: [04-ky-thuat-khai-thac.md](04-ky-thuat-khai-thac.md).
 | Model | Chỉ số |
 |---|---|
 | YOLOv8n | Precision, Recall, mAP@0.5, mAP@0.5:0.95 trên tập val (1.288 ảnh) |
-| EfficientNet-B2 | Cross-entropy loss, accuracy trên tập test FER2013 |
+| YOLOv8n vs Haar | AP@0.5, P/R/F1, recall theo cỡ mặt trên WIDER FACE val chính thức (3.226 ảnh) |
+| EfficientNet-B2 vs CNN tự xây | Accuracy, Macro-/Weighted-F1, P/R/F1 từng lớp, ma trận nhầm lẫn trên FER2013 test (trong miền) và RAF-DB test (ngoài miền, màu/xám) |
 
 Kết quả cụ thể và nhận xét: [05-bao-cao-thuc-nghiem.md](05-bao-cao-thuc-nghiem.md).
 

@@ -11,7 +11,7 @@ Tài liệu liệt kê **toàn bộ kỹ thuật** được dùng, theo thứ t�
 - **Detector:** Ultralytics dùng *letterbox* — thu nhỏ giữ tỉ lệ rồi đệm viền về 640×640, sau đó ánh xạ box ngược lại toạ độ ảnh gốc. Nhờ vậy box trả về luôn theo pixel của ảnh gốc.
 
 ### A2. Chuyển không gian màu
-OpenCV đọc ảnh theo thứ tự **BGR**, PyTorch/torchvision train theo **RGB** → `cv2.cvtColor(img, cv2.COLOR_BGR2RGB)`. Thiếu bước này, kênh đỏ/xanh bị hoán đổi và dự đoán lệch.
+FER2013 là ảnh xám; `ImageFolder` đọc thành RGB với **3 kênh giống nhau**, nên model chưa từng thấy ảnh màu. Lúc chạy, vùng mặt được chuyển `BGR2GRAY` rồi `GRAY2RGB` (nhân lại 3 kênh) để khớp đúng phân phối lúc train. Đầu vào model vẫn là 3 kênh nên không phải train hay xuất lại ONNX.
 
 ### A3. Chuẩn hoá (normalization)
 `x = (x/255 − mean) / std` với `mean = [0.485, 0.456, 0.406]`, `std = [0.229, 0.224, 0.225]` (thống kê ImageNet). Bắt buộc vì trọng số pretrained kỳ vọng phân phối đầu vào này.
@@ -79,7 +79,7 @@ Khởi tạo từ `yolov8n.pt` (học trên COCO 80 lớp) rồi fine-tune 1 l�
 ## D. Kỹ thuật phân lớp cảm xúc — EfficientNet-B2
 
 ### D1. Kiến trúc
-- **Compound scaling:** EfficientNet mở rộng đồng thời độ sâu, độ rộng và độ phân giải theo một hệ số φ. B2 có đầu vào chuẩn **260×260**, ~9,1 triệu tham số.
+- **Compound scaling:** EfficientNet mở rộng đồng thời độ sâu, độ rộng và độ phân giải theo một hệ số φ. B2 có đầu vào chuẩn **260×260**. Sau khi thay head 7 lớp, mô hình có **7.710.857 tham số** (đếm bằng `sum(p.numel())`), toàn bộ đều được cập nhật khi fine-tune.
 - Khối **MBConv** (inverted residual + depthwise separable convolution) — ít phép tính hơn conv thường nhiều lần.
 - **Squeeze-and-Excitation:** học trọng số cho từng kênh đặc trưng (chú ý tới kênh quan trọng).
 - Kích hoạt **SiLU/Swish**.
@@ -89,20 +89,21 @@ Khởi tạo từ `yolov8n.pt` (học trên COCO 80 lớp) rồi fine-tune 1 l�
 ```python
 model = efficientnet_b2(weights=IMAGENET1K_V1)
 model.classifier[1] = nn.Sequential(nn.Dropout(0.5), nn.Linear(1408, 7))
+# classifier đầy đủ: Dropout(0.3) [sẵn có] → Dropout(0.5) → Linear(1408, 7)
 ```
 Trọng số ImageNet đã biết cạnh, kết cấu, hình dạng → chỉ cần học thêm đặc trưng biểu cảm. Fine-tune **toàn bộ** mạng (không đóng băng backbone).
 
 ### D3. Regularization
-- **Dropout 0.5** trước lớp Linear.
+- **Hai lớp Dropout** trước lớp Linear: 0.3 (có sẵn trong `classifier[0]` của torchvision) và 0.5 (thêm vào).
 - **Weight decay 1e-4** (L2) trong Adam.
 - **Data augmentation** (mục B).
-- **Early stopping** (patience 7 trên test loss).
+- **Early stopping** (patience 7 trên **val loss**; val = 10% train tách phân tầng).
 
 ### D4. Tối ưu hoá
-- Hàm mất mát **Cross-Entropy**: `L = −log softmax(z)_y`.
-- **Adam**, lr 0.001, batch 64.
-- **ReduceLROnPlateau** (mode `min`, factor 0.1, patience 3): test loss không giảm 3 epoch → lr ÷ 10.
-- **Checkpoint tốt nhất:** chỉ lưu `state_dict` khi test accuracy vượt mức cao nhất trước đó.
+- Hàm mất mát **Weighted Cross-Entropy**: `L = −w_y · log softmax(z)_y`, với `w_c = √(N / (K·n_c))` chuẩn hoá về trung bình 1. Với `w_c = 1` thì đây là Cross-Entropy thường (dùng ở `effnet_A`, `cnn_aug`, `cnn_noaug`).
+- **Adam**, lr 0.001, batch 64, mixed precision (AMP) trên GPU.
+- **ReduceLROnPlateau** (mode `min`, factor 0.1, patience 3): nếu val loss không giảm trong 3 epoch thì lr ÷ 10.
+- **Checkpoint tốt nhất:** chỉ lưu `state_dict` khi **val Macro-F1** vượt mức cao nhất trước đó. Tập test chỉ dùng một lần ở cuối. Notebook cũ chọn theo test accuracy; model đó được giữ lại dưới tên `old_effnet` để đối chiếu.
 
 ### D5. Suy luận & độ tin cậy
 `softmax(z)_i = e^{z_i − max z} / Σ e^{z_j − max z}` (trừ max để ổn định số học) → `argmax` là nhãn, xác suất của nhãn đó là `score`.

@@ -1,0 +1,17 @@
+system,order,step,operation,parameters,code_or_checkpoint
+YOLOv8n + EfficientNet-B2,1,Đọc khung,Khung BGR uint8 (OpenCV),-,ai-service/realtime_emotion.py · EmotionPipeline.predict
+YOLOv8n + EfficientNet-B2,2,Phát hiện mặt,YOLOv8n ONNX qua Ultralytics,"letterbox 640×640; conf ≥ 0,4; NMS IoU 0,7; 1 lớp face",models/face_yolo.onnx (từ models/best.pt)
+YOLOv8n + EfficientNet-B2,3,Cắt ROI,"square_crop: hình vuông cùng tâm box, cạnh = max(w, h), cắt theo biên khung",box trả về giao diện vẫn là box YOLO gốc,realtime_emotion.square_crop
+YOLOv8n + EfficientNet-B2,4,Chuyển xám,cv2.COLOR_BGR2GRAY,1 kênh,realtime_emotion.preprocess_face
+YOLOv8n + EfficientNet-B2,5,Resize,cv2.resize,260×260,preprocess_face
+YOLOv8n + EfficientNet-B2,6,Lặp 3 kênh,cv2.COLOR_GRAY2RGB,260×260×3,preprocess_face
+YOLOv8n + EfficientNet-B2,7,Chia 255,float32 / 255,"[0, 1]",preprocess_face
+YOLOv8n + EfficientNet-B2,8,Chuẩn hoá,(x − mean) / std,"mean (0,485; 0,456; 0,406), std (0,229; 0,224; 0,225)",preprocess_face
+YOLOv8n + EfficientNet-B2,9,Phân lớp,"EfficientNet-B2 ONNX, NCHW 1×3×260×260",softmax 7 lớp; nhãn = argmax,models/emotion_effnet.onnx (từ efficientnet_b2_fer2013.pth = effnet_B)
+Haar Cascade + CNN tự xây,1,Đọc khung,Khung BGR uint8 (OpenCV),-,ai-service/experiments/benchmark_realtime.py · Baseline
+Haar Cascade + CNN tự xây,2,Phát hiện mặt,Haar Cascade haarcascade_frontalface_default.xml,"xám + equalizeHist; scaleFactor 1,1; minNeighbors 5; minSize 24×24",Baseline.detect
+Haar Cascade + CNN tự xây,3,Cắt ROI,"frame[y1:y2, x1:x2]",không thêm lề,benchmark_realtime.run
+Haar Cascade + CNN tự xây,4,Chuyển xám,cv2.COLOR_BGR2GRAY,1 kênh,Baseline.classify
+Haar Cascade + CNN tự xây,5,Resize,cv2.resize,48×48,Baseline.classify
+Haar Cascade + CNN tự xây,6,Chuẩn hoá,"(x/255 − 0,5) / 0,5","[−1, 1]",Baseline.classify
+Haar Cascade + CNN tự xây,7,Phân lớp,"CNN tự xây ONNX, NCHW 1×1×48×48",softmax 7 lớp; nhãn = argmax,experiments/checkpoints/cnn_aug_w.onnx (từ cnn_aug_w.pth)

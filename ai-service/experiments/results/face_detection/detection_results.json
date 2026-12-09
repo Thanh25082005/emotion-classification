@@ -1,0 +1,68 @@
+{
+  "dataset": "WIDER FACE val (chinh thuc)",
+  "images": 3226,
+  "iou_thr": 0.5,
+  "haar": {
+    "faces_gt": 39112,
+    "AP50": 0.1357006160266921,
+    "TP": 5828,
+    "FP": 3333,
+    "FN": 33284,
+    "precision": 0.6361750900556707,
+    "recall": 0.14900797709142974,
+    "f1": 0.24146002941602965,
+    "recall_by_size": {
+      "small": {
+        "faces": 28179,
+        "recall": 0.045494872067851945
+      },
+      "medium": {
+        "faces": 8606,
+        "recall": 0.3876365326516384
+      },
+      "large": {
+        "faces": 2327,
+        "recall": 0.5199828104856038
+      }
+    },
+    "params": {
+      "scaleFactor": 1.1,
+      "minNeighbors": 5,
+      "minSize": [
+        24,
+        24
+      ]
+    },
+    "ms_per_image": 1045.986346092995
+  },
+  "yolo": {
+    "faces_gt": 39112,
+    "AP50": 0.6518864401718377,
+    "TP": 20786,
+    "FP": 1934,
+    "FN": 18326,
+    "precision": 0.9148767605633803,
+    "recall": 0.5314481489057067,
+    "f1": 0.6723379479880969,
+    "recall_by_size": {
+      "small": {
+        "faces": 28179,
+        "recall": 0.3958976542815572
+      },
+      "medium": {
+        "faces": 8606,
+        "recall": 0.8632349523588194
+      },
+      "large": {
+        "faces": 2327,
+        "recall": 0.9458530296519123
+      }
+    },
+    "params": {
+      "imgsz": 640,
+      "conf_app": 0.4,
+      "iou_nms": 0.7
+    },
+    "ms_per_image": 125.44514170645255
+  }
+}

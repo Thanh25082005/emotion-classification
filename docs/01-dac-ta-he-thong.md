@@ -117,5 +117,5 @@ Mỗi bản ghi `emotion_logs` = cảm xúc xuất hiện nhiều nhất trong c
 ## 8. Ràng buộc kỹ thuật bắt buộc
 
 1. Thứ tự nhãn phải đúng thứ tự `ImageFolder` lúc train (bảng chữ cái): `angry, disgust, fear, happy, neutral, sad, surprise`.
-2. Tiền xử lý lúc chạy phải khớp lúc train: resize 260×260, BGR→RGB, /255, chuẩn hoá mean/std ImageNet, NCHW.
+2. Tiền xử lý lúc chạy phải khớp lúc train: chuyển xám rồi nhân 3 kênh, resize 260×260, /255, chuẩn hoá mean/std ImageNet, NCHW.
 3. `emotion_effnet.onnx` và `emotion_effnet.onnx.data` luôn nằm cùng thư mục (external data).

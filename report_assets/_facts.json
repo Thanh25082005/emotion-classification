@@ -1,0 +1,165 @@
+{
+  "raf_color_gray": {
+    "changed": 979,
+    "fixed_by_gray": 515,
+    "broken_by_gray": 149
+  },
+  "pipeline_frame": {
+    "frame_size": [
+      1280,
+      720
+    ],
+    "box": [
+      461,
+      137,
+      789,
+      576
+    ],
+    "det_conf": 0.910874605178833,
+    "roi_size": [
+      439,
+      439
+    ],
+    "pred": "happy",
+    "probs": {
+      "angry": 1.7451573512516916e-05,
+      "disgust": 1.2814839465136174e-06,
+      "fear": 2.848400799848605e-05,
+      "happy": 0.997650682926178,
+      "neutral": 0.001827444531954825,
+      "sad": 7.259924313984811e-05,
+      "surprise": 0.0004021103086415678
+    }
+  },
+  "data": {
+    "split_counts_match_log": true
+  },
+  "detection_example": "29_Students_Schoolkids_Students_Schoolkids_29_84.jpg",
+  "top_confusions": [
+    [
+      "fear",
+      "sad",
+      202,
+      1024
+    ],
+    [
+      "sad",
+      "neutral",
+      193,
+      1247
+    ]
+  ],
+  "comparison": {
+    "AP@0,5": {
+      "winner": "ours",
+      "ci": null
+    },
+    "Recall mặt nhỏ (< 32 px)": {
+      "winner": "ours",
+      "ci": null
+    },
+    "Recall mặt vừa (32–96 px)": {
+      "winner": "ours",
+      "ci": null
+    },
+    "Recall mặt lớn (≥ 96 px)": {
+      "winner": "ours",
+      "ci": null
+    },
+    "Thời gian / ảnh (ms, Kaggle CPU)": {
+      "winner": "không so sánh",
+      "ci": null
+    },
+    "FER2013 test · Accuracy": {
+      "winner": "ours",
+      "ci": [
+        0.013931457230426325,
+        0.03246029534689332
+      ]
+    },
+    "FER2013 test · Macro-F1": {
+      "winner": "ours",
+      "ci": [
+        0.02721260674248977,
+        0.05123677361067609
+      ]
+    },
+    "RAF-DB xám · Accuracy": {
+      "winner": "tie",
+      "ci": [
+        -0.021186440677966156,
+        0.01109028683181224
+      ]
+    },
+    "RAF-DB xám · Macro-F1": {
+      "winner": "tie",
+      "ci": [
+        -0.01230539398298299,
+        0.03114465027356002
+      ]
+    },
+    "FPS xử lý": {
+      "winner": "base",
+      "ci": null
+    },
+    "Latency trung bình (ms)": {
+      "winner": "base",
+      "ci": null
+    },
+    "Latency p95 (ms)": {
+      "winner": "base",
+      "ci": null
+    },
+    "Phát hiện mặt / khung (ms)": {
+      "winner": "base",
+      "ci": null
+    },
+    "Phân lớp / mặt (ms)": {
+      "winner": "ours",
+      "ci": null
+    },
+    "Khung tìm thấy mặt": {
+      "winner": "tie",
+      "ci": [
+        0.0,
+        0.027469717787552892
+      ]
+    },
+    "Đổi nhãn / giây": {
+      "winner": "ours",
+      "ci": [
+        1.2494594390245581,
+        3.9119030293116372
+      ]
+    },
+    "Accuracy theo khung": {
+      "winner": "tie",
+      "ci": [
+        -0.29161819588908616,
+        0.11229672327693357
+      ]
+    },
+    "Macro-F1 theo khung": {
+      "winner": "tie",
+      "ci": [
+        -0.2465341867436918,
+        0.055073134677272005
+      ]
+    },
+    "Đoạn đúng (bỏ phiếu đa số, /14)": {
+      "winner": "tie",
+      "ci": [
+        -5.0,
+        3.0
+      ]
+    },
+    "RAM đỉnh (MB, tiến trình riêng)": {
+      "winner": "base",
+      "ci": null
+    },
+    "CPU trung bình (% của 1 luồng)": {
+      "winner": "tie",
+      "ci": null
+    }
+  }
+}
