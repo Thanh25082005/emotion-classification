@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+# Moi nhanh/PR chi giu 1 lan chay moi nhat
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (pytest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Thu vien he thong cho OpenCV
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0
+
+      # ultralytics can torch; cai ban CPU truoc de pip khong keo ban CUDA nang vai GB
+      - name: PyTorch (CPU)
+        run: pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Thu vien backend
+        run: pip install -r backend/requirements.txt
+
+      - name: Kiem tra cu phap ai-service va script thuc nghiem
+        run: python -m py_compile ai-service/*.py ai-service/experiments/*.py ai-service/experiments/results/*.py
+
+      # Test nap model ONNX that trong ai-service/models (co san trong repo)
+      - name: Pytest
+        working-directory: backend
+        run: python -m pytest -q
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run build
